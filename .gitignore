@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+*.user
+# Programa ya compilado (se genera con dotnet publish, ver README)
+Programa/
+
+# Respaldo local antes de la prueba de desinstalacion
+respaldo/
+
+# Instaladores generados por Publicar-beta.ps1
+Publicacion/

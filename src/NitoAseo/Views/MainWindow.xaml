@@ -1,0 +1,351 @@
+<Window x:Class="NitoAseo.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:behaviors="clr-namespace:NitoAseo.Views.Behaviors"
+        xmlns:controls="clr-namespace:NitoAseo.Views.Controls"
+        xmlns:modules="clr-namespace:NitoAseo.Core.Modules"
+        xmlns:programs="clr-namespace:NitoAseo.Features.Programs"
+        xmlns:programsViews="clr-namespace:NitoAseo.Views.Programs"
+        xmlns:downloads="clr-namespace:NitoAseo.Features.Downloads"
+        xmlns:downloadsViews="clr-namespace:NitoAseo.Views.Downloads"
+        xmlns:helpViews="clr-namespace:NitoAseo.Views.Help"
+        xmlns:temp="clr-namespace:NitoAseo.Features.Temp"
+        xmlns:tempViews="clr-namespace:NitoAseo.Views.Temp"
+        Title="Nito-Aseo"
+        Icon="/NitoAseo;component/Assets/NitoAseo.ico"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Brush.WindowBg}"
+        Foreground="{DynamicResource Brush.Text}"
+        FontFamily="{StaticResource Font.Ui}" FontSize="{DynamicResource Size.Body}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <!-- Los tamaños de letra y huecos salen de Themes/Sizes.*.xaml (Normal / Grande). Nada se escala
+         con transformaciones: así los bordes siguen siendo de 1 px exactos. El tamaño de la ventana
+         se calcula en el código según la pantalla, para que siempre quepa. -->
+    <Grid>
+        <DockPanel>
+            <!-- ═════════ CABECERA ═════════ -->
+            <StackPanel DockPanel.Dock="Top">
+                <Border Background="{DynamicResource Brush.Header}" BorderBrush="{DynamicResource Brush.Border}"
+                        BorderThickness="0,0,0,1" Padding="12,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Logo sobre una placa con marco de 1 px: se lee nítido en claro y en oscuro -->
+                        <Border Grid.Column="0" Width="{DynamicResource Layout.Logo}" Height="{DynamicResource Layout.Logo}" Padding="4"
+                                Style="{StaticResource Y2K.Panel}" Background="{DynamicResource Brush.LogoPlate}"
+                                BorderBrush="{DynamicResource Brush.BorderStrong}">
+                            <Image Source="/NitoAseo;component/Assets/logo.png" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Nito-Aseo" FontFamily="{StaticResource Font.Display}" FontSize="{DynamicResource Size.Title}" FontWeight="SemiBold"/>
+                            <DockPanel Margin="1,1,0,0">
+                                <!-- Trío de puntos del póster (naranja · azul · verde) -->
+                                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                                    <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Poster.Orange}"/>
+                                    <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Poster.Blue}" Margin="3,0"/>
+                                    <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Poster.Green}"/>
+                                </StackPanel>
+                                <TextBlock Text="LIMPIEZA LIGERA · SIN PROCESOS EN SEGUNDO PLANO"
+                                           Style="{StaticResource Y2K.Label}" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                        </StackPanel>
+
+                        <!-- Controles de la cabecera: si no caben, pasan a una segunda línea
+                             (antes se salían por la derecha y «Ayuda» quedaba fuera de la ventana). -->
+                        <WrapPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <!-- Selector de tema -->
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,3,0,3"
+                                        controls:TutorialAnchor.Key="theme">
+                                <TextBlock Text="TEMA" Style="{StaticResource Y2K.Label}"
+                                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <RadioButton GroupName="ThemeMode" Content="Auto" Style="{StaticResource Y2K.Segment}"
+                                             ToolTip="Seguir el tema de Windows"
+                                             IsChecked="{Binding ThemeMode, Converter={StaticResource EnumEquals}, ConverterParameter=Auto}"/>
+                                <RadioButton GroupName="ThemeMode" Content="Claro" Style="{StaticResource Y2K.Segment}"
+                                        
+                                             IsChecked="{Binding ThemeMode, Converter={StaticResource EnumEquals}, ConverterParameter=Light}"/>
+                                <RadioButton GroupName="ThemeMode" Content="Oscuro" Style="{StaticResource Y2K.Segment}"
+                                        
+                                             IsChecked="{Binding ThemeMode, Converter={StaticResource EnumEquals}, ConverterParameter=Dark}"/>
+                            </StackPanel>
+
+                            <!-- Selector de modo de explicación -->
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,3,0,3"
+                                        controls:TutorialAnchor.Key="explain"
+                                        ToolTip="{Binding Explanations.App.ModeHint}">
+                                <TextBlock Text="EXPLICACIONES" Style="{StaticResource Y2K.Label}"
+                                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <RadioButton GroupName="ExplanationMode" Content="Tranquilo" Style="{StaticResource Y2K.Segment}"
+                                             IsChecked="{Binding ExplanationMode, Converter={StaticResource EnumEquals}, ConverterParameter=Calm}"/>
+                                <RadioButton GroupName="ExplanationMode" Content="Técnico" Style="{StaticResource Y2K.Segment}"
+                                        
+                                             IsChecked="{Binding ExplanationMode, Converter={StaticResource EnumEquals}, ConverterParameter=Technical}"/>
+                            </StackPanel>
+
+                            <Button Margin="16,3,0,3" VerticalAlignment="Center"
+                                    Content="_Repetir tutorial" Command="{Binding Tutorial.StartCommand}"
+                                    controls:TutorialAnchor.Key="replay"/>
+
+                            <!-- Mini-chat de ayuda (abre/cierra el panel derecho) -->
+                            <Button Margin="6,3,0,3" VerticalAlignment="Center"
+                                    AutomationProperties.Name="Ayuda"
+                                    Command="{Binding HelpChat.ToggleCommand}"
+                                    ToolTip="Preguntas sobre cómo usar Nito-Aseo"
+                                    controls:TutorialAnchor.Key="help">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border CornerRadius="4" Width="18" Height="18" BorderThickness="1" Margin="0,0,6,0"
+                                            BorderBrush="{DynamicResource Brush.Eco.Blue}" VerticalAlignment="Center">
+                                        <TextBlock Text="?" FontFamily="{StaticResource Font.Display}" FontSize="{DynamicResource Size.Label}" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Brush.Eco.Blue}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <AccessText Text="Ay_uda" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Franja de colores de reciclaje (3 px) -->
+                <UniformGrid Rows="1" Height="2">
+                    <Rectangle Fill="{DynamicResource Brush.Eco.Green}"/>
+                    <Rectangle Fill="{DynamicResource Brush.Eco.Blue}"/>
+                    <Rectangle Fill="{DynamicResource Brush.Eco.Yellow}"/>
+                    <Rectangle Fill="{DynamicResource Brush.Eco.Copper}"/>
+                </UniformGrid>
+            </StackPanel>
+
+            <!-- ═════════ BARRA DE ESTADO ═════════ -->
+            <Border DockPanel.Dock="Bottom" Background="{DynamicResource Brush.PanelAlt}"
+                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="10,3">
+                <DockPanel>
+                    <!-- Selector rápido de tamaño de texto: siempre a mano, en cualquier sección -->
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                                ToolTip="Tamaño del texto de toda la app">
+                        <TextBlock Text="TEXTO" Style="{StaticResource Y2K.Label}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <RadioButton GroupName="InterfaceSizeQuick" Content="Normal" Style="{StaticResource Y2K.Segment}"
+                                     IsChecked="{Binding InterfaceSize, Converter={StaticResource EnumEquals}, ConverterParameter=Normal}"/>
+                        <RadioButton GroupName="InterfaceSizeQuick" Style="{StaticResource Y2K.Segment}"
+                                     IsChecked="{Binding InterfaceSize, Converter={StaticResource EnumEquals}, ConverterParameter=Large}">
+                            <TextBlock><Run Text="Grande"/><Run Text=" A+" FontWeight="Bold"/></TextBlock>
+                        </RadioButton>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Eco.Green}" VerticalAlignment="Center"/>
+                        <TextBlock Text="LISTO" Style="{StaticResource Y2K.Label}" Margin="6,0,14,0"/>
+                        <TextBlock Text="{Binding ThemeStatus}" Style="{StaticResource Y2K.Label}" VerticalAlignment="Center"/>
+                        <!-- Aviso de versión nueva: solo aparece si la comprobación encontró una. -->
+                        <Button Margin="14,0,0,0" VerticalAlignment="Center" Style="{StaticResource Y2K.Button.Small}"
+                                DataContext="{Binding Updates}" Command="{Binding DownloadCommand}"
+                                Content="{Binding AvailableText}" AutomationProperties.Name="{Binding AvailableText}"
+                                ToolTip="Abre la página de descarga de la versión nueva"
+                                Foreground="{DynamicResource Brush.AccentGreen}" BorderBrush="{DynamicResource Brush.BorderActive}" FontWeight="SemiBold"
+                                Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- ═════════ BARRA LATERAL ═════════ -->
+            <Border DockPanel.Dock="Left" Width="{DynamicResource Layout.Sidebar}" Margin="12,12,0,12"
+                    Style="{StaticResource Y2K.Panel}" controls:TutorialAnchor.Key="nav">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Style="{StaticResource Y2K.PanelHeader}">
+                        <TextBlock Text="MÓDULOS" Style="{StaticResource Y2K.Label}"/>
+                    </Border>
+                    <ListBox Margin="6" Style="{StaticResource Y2K.NavList}"
+                             ItemContainerStyle="{StaticResource Y2K.NavItem}"
+                             ItemsSource="{Binding Modules}"
+                             SelectedItem="{Binding SelectedModule}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource Y2K.Badge}">
+                                        <Border.Visibility>
+                                            <Binding Path="IsAvailable" Converter="{StaticResource BoolToVis}"
+                                                     ConverterParameter="Invert"/>
+                                        </Border.Visibility>
+                                        <TextBlock Text="PRÓXIMAMENTE" FontFamily="{StaticResource Font.Display}" FontWeight="SemiBold" FontSize="{DynamicResource Size.Tiny}"
+                                                   Foreground="{DynamicResource Brush.Eco.Copper}"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- ═════════ CONTENIDO + AYUDA ═════════ -->
+            <!-- La Ayuda FLOTA encima del contenido, a la derecha: no depende del ancho de la ventana. -->
+
+            <!-- ═════════ CONTENIDO ═════════ -->
+            <!-- Cada módulo elige su vista con una DataTemplate por tipo: añadir un módulo
+                 nuevo = añadir su plantilla aquí, sin tocar el resto de la ventana. -->
+            <Grid>
+            <Border Margin="12" Style="{StaticResource Y2K.Panel}" controls:TutorialAnchor.Key="content">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Style="{StaticResource Y2K.PanelHeader}">
+                        <TextBlock Text="{Binding SelectedModule.Title, StringFormat='PANEL · {0}'}"
+                                   Style="{StaticResource Y2K.Label}"/>
+                    </Border>
+
+                    <ContentControl Content="{Binding SelectedModule}" Focusable="False">
+                        <ContentControl.Resources>
+                            <!-- Módulo real: Programas -->
+                            <DataTemplate DataType="{x:Type programs:ProgramsModule}">
+                                <programsViews:ProgramsView/>
+                            </DataTemplate>
+
+                            <!-- Módulo real: Descargas -->
+                            <DataTemplate DataType="{x:Type downloads:DownloadsModule}">
+                                <downloadsViews:DownloadsView/>
+                            </DataTemplate>
+
+                            <!-- Módulo real: Temporales -->
+                            <DataTemplate DataType="{x:Type temp:TempModule}">
+                                <tempViews:TempView/>
+                            </DataTemplate>
+
+                            <!-- Módulos aún no implementados (y la pantalla de Inicio) -->
+                            <DataTemplate DataType="{x:Type modules:PlannedModule}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                              behaviors:Motion.Entrance="Rise">
+                                <StackPanel Margin="16">
+                                    <TextBlock Text="{Binding Title}" FontFamily="{StaticResource Font.Display}" FontSize="{DynamicResource Size.Heading}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Description}" Margin="0,6,0,0"
+                                               TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextMuted}"/>
+
+                                    <Border CornerRadius="10" Margin="0,14,0,0" Padding="8,5" HorizontalAlignment="Left"
+                                            BorderThickness="1" BorderBrush="{DynamicResource Brush.Border}"
+                                            Background="{DynamicResource Brush.PanelAlt}">
+                                        <TextBlock FontFamily="{StaticResource Font.Display}" FontWeight="SemiBold" FontSize="{DynamicResource Size.Label}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="ESTADO: PRÓXIMAMENTE"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Eco.Copper}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsAvailable}" Value="True">
+                                                            <Setter Property="Text" Value="ESTADO: DISPONIBLE"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Eco.Green}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+
+                                    <!-- Tamaño de la interfaz (solo en Inicio) -->
+                                    <Border Margin="0,18,0,0" Style="{StaticResource Y2K.Panel}" HorizontalAlignment="Left"
+                                            controls:TutorialAnchor.Key="size">
+                                        <Border.Visibility>
+                                            <Binding Path="IsAvailable" Converter="{StaticResource BoolToVis}"/>
+                                        </Border.Visibility>
+                                        <StackPanel Margin="12,10">
+                                            <TextBlock Text="TAMAÑO DEL TEXTO" Style="{StaticResource Y2K.Label}" Padding="1,0,0,0"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0"
+                                                        DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                <RadioButton GroupName="InterfaceSize" Content="Normal" Style="{StaticResource Y2K.Segment}"
+                                                             IsChecked="{Binding InterfaceSize, Converter={StaticResource EnumEquals}, ConverterParameter=Normal}"/>
+                                                <RadioButton GroupName="InterfaceSize" Content="Grande (+20 %)" Style="{StaticResource Y2K.Segment}"
+                                                            
+                                                             IsChecked="{Binding InterfaceSize, Converter={StaticResource EnumEquals}, ConverterParameter=Large}"/>
+                                            </StackPanel>
+                                            <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" MaxWidth="{DynamicResource Layout.Note}" FontSize="{DynamicResource Size.Small}"
+                                                       Foreground="{DynamicResource Brush.TextMuted}"
+                                                       Text="«Normal» ya está pensado para leer cómodo. «Grande» sube el texto un 20 % más. También puedes cambiarlo abajo a la derecha, en la barra de estado."/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Qué es Nito-Aseo y cómo desinstalarla (texto según el modo) -->
+                                    <Border Margin="0,18,0,0" Style="{StaticResource Y2K.Panel}"
+                                            DataContext="{Binding DataContext.Explanations.App, RelativeSource={RelativeSource AncestorType=Window}}">
+                                        <StackPanel Margin="12,10">
+                                            <TextBlock Text="{Binding AboutTitle}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding AboutBody}" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="{DynamicResource Line.Body}"
+                                                       Foreground="{DynamicResource Brush.TextMuted}"/>
+                                            <TextBlock Text="{Binding HowToUninstallTitle}" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                                            <TextBlock Text="{Binding HowToUninstallBody}" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="{DynamicResource Line.Body}"
+                                                       Foreground="{DynamicResource Brush.TextMuted}"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Versión, actualizaciones, registro de errores y documentos legales -->
+                                    <Border Margin="0,18,0,0" Style="{StaticResource Y2K.Panel}"
+                                            DataContext="{Binding DataContext.Updates, RelativeSource={RelativeSource AncestorType=Window}}">
+                                        <StackPanel Margin="12,10">
+                                            <TextBlock Text="VERSIÓN Y ACTUALIZACIONES" Style="{StaticResource Y2K.Label}" Padding="1,0,0,0"/>
+                                            <TextBlock Text="{Binding VersionText}" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                                            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Margin="0,4,0,0" HorizontalAlignment="Left"
+                                                       MaxWidth="{DynamicResource Layout.Note}" LineHeight="{DynamicResource Line.Body}"
+                                                       Foreground="{DynamicResource Brush.TextMuted}"/>
+                                            <WrapPanel Margin="0,8,0,0">
+                                                <Button Content="_Buscar actualizaciones" Command="{Binding CheckCommand}" Margin="0,0,6,6"/>
+                                                <Button Content="Descargar" Style="{StaticResource Y2K.Button.Primary}" Command="{Binding DownloadCommand}" Margin="0,0,6,6"
+                                                        Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BoolToVis}}"/>
+                                                <Button Content="Ver todas las versiones" Command="{Binding OpenReleasesCommand}" Margin="0,0,6,6"/>
+                                            </WrapPanel>
+                                            <CheckBox Content="Buscar actualizaciones al abrir Nito-Aseo (como mucho una vez al día)"
+                                                      IsChecked="{Binding CheckOnStartup}" Margin="0,2,0,0"/>
+
+                                            <TextBlock Text="SI ALGO FALLA" Style="{StaticResource Y2K.Label}" Margin="0,16,0,0" Padding="1,0,0,0"/>
+                                            <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" HorizontalAlignment="Left"
+                                                       MaxWidth="{DynamicResource Layout.Note}" LineHeight="{DynamicResource Line.Body}"
+                                                       Foreground="{DynamicResource Brush.TextMuted}"
+                                                       Text="Los errores se guardan solo en tu PC, nunca se envían. Para reportar un fallo, manda el archivo «errores.log» de esta carpeta."/>
+                                            <Button Content="Abrir carpeta del registro de errores" Command="{Binding OpenLogFolderCommand}"
+                                                    HorizontalAlignment="Left" Margin="0,8,0,0" ToolTip="{Binding ErrorLogPath}"/>
+
+                                            <TextBlock Text="LEGAL" Style="{StaticResource Y2K.Label}" Margin="0,16,0,0" Padding="1,0,0,0"/>
+                                            <WrapPanel Margin="0,6,0,0">
+                                                <Button Content="Licencia" Command="{Binding OpenLegalCommand}" CommandParameter="LICENCIA.txt" Margin="0,0,6,6"/>
+                                                <Button Content="Privacidad" Command="{Binding OpenLegalCommand}" CommandParameter="PRIVACIDAD.txt" Margin="0,0,6,6"/>
+                                                <Button Content="Avisos de terceros" Command="{Binding OpenLegalCommand}" CommandParameter="AVISOS-DE-TERCEROS.txt" Margin="0,0,6,6"/>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Margin="0,18,0,0" Style="{StaticResource Y2K.Panel}" Background="{DynamicResource Brush.PanelAlt}">
+                                        <StackPanel>
+                                            <Border Style="{StaticResource Y2K.PanelHeader}" Background="{DynamicResource Brush.Panel}">
+                                                <TextBlock Text="FICHA TÉCNICA" Style="{StaticResource Y2K.Label}"/>
+                                            </Border>
+                                            <StackPanel Margin="10,8">
+                                                <TextBlock Text="· Procesos en segundo plano: ninguno"/>
+                                                <TextBlock Text="· Tema: se actualiza por aviso de Windows, sin sondeo" Margin="0,3,0,0"/>
+                                                <TextBlock Text="· Programas: se leen solo al abrir el módulo o al pulsar Actualizar" Margin="0,3,0,0"/>
+                                                <TextBlock Text="· Temporales: se miden solo al abrir la sección o al pulsar Analizar" Margin="0,3,0,0"/>
+                                                <TextBlock Text="· Ajustes: %LOCALAPPDATA%\Nito-Aseo\settings.json" Margin="0,3,0,0"/>
+                                                <TextBlock Text="· Errores: %LOCALAPPDATA%\Nito-Aseo\registro\errores.log (solo local)" Margin="0,3,0,0"/>
+                                                <TextBlock Text="· Red: solo para buscar actualizaciones en GitHub (se puede apagar)" Margin="0,3,0,0"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                                </ScrollViewer>
+                            </DataTemplate>
+                        </ContentControl.Resources>
+                    </ContentControl>
+                </DockPanel>
+            </Border>
+
+                <!-- ═════════ AYUDA (mini-chat local, flotante) ═════════ -->
+                <helpViews:HelpChatPanel HorizontalAlignment="Right" Margin="0,12,12,12" Panel.ZIndex="1"
+                                         DataContext="{Binding HelpChat}"/>
+            </Grid>
+        </DockPanel>
+
+        <!-- ═════════ ALERTA DE DESCARGAS (flotante, no modal) ═════════ -->
+        <downloadsViews:DownloadAlertCard DataContext="{Binding DownloadAlerts}"/>
+
+        <!-- ═════════ TUTORIAL (encima de todo) ═════════ -->
+        <controls:TutorialOverlay DataContext="{Binding Tutorial}"/>
+    </Grid>
+</Window>

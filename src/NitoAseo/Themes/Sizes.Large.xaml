@@ -1,0 +1,48 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Tamaños «Grande, +20 %». Mismas claves en Sizes.Normal.xaml y Sizes.Large.xaml: cambiar de tamaño
+         es cambiar este diccionario. Solo crecen letra, interlineado y huecos: los bordes siguen
+         siendo de 1 px exactos (no se escala la ventana con transformaciones). -->
+    <!-- Texto de lectura (mínimo 15 px) -->
+    <sys:Double x:Key="Size.Body">18.0</sys:Double>
+    <!-- Datos secundarios (rutas, fechas) -->
+    <sys:Double x:Key="Size.Small">17.0</sys:Double>
+    <!-- Etiquetas cortas en mayúsculas (Chakra Petch) -->
+    <sys:Double x:Key="Size.Label">15.0</sys:Double>
+    <!-- Insignias tipo «PRÓXIMAMENTE» -->
+    <sys:Double x:Key="Size.Tiny">14.0</sys:Double>
+    <!-- Título de un panel -->
+    <sys:Double x:Key="Size.Heading">23.0</sys:Double>
+    <!-- Título de tarjeta / paso del tutorial -->
+    <sys:Double x:Key="Size.CardTitle">20.5</sys:Double>
+    <!-- Nombre de la app en la cabecera -->
+    <sys:Double x:Key="Size.Title">26.5</sys:Double>
+    <!-- Cifras grandes (total de temporales) -->
+    <sys:Double x:Key="Size.Big">31.0</sys:Double>
+    <!-- Cifras en Consolas (tamaños) -->
+    <sys:Double x:Key="Size.Mono">17.5</sys:Double>
+    <!-- Interlineado del texto de lectura -->
+    <sys:Double x:Key="Line.Body">27.5</sys:Double>
+    <!-- Interlineado del texto secundario -->
+    <sys:Double x:Key="Line.Small">24.0</sys:Double>
+    <sys:Double x:Key="Layout.Sidebar">300.0</sys:Double>
+    <sys:Double x:Key="Layout.HelpPanel">468.0</sys:Double>
+    <sys:Double x:Key="Layout.AlertCard">648.0</sys:Double>
+    <sys:Double x:Key="Layout.TutorialCard">576.0</sys:Double>
+    <sys:Double x:Key="Layout.Logo">62.5</sys:Double>
+    <sys:Double x:Key="Layout.Search">288.0</sys:Double>
+    <sys:Double x:Key="Layout.Note">624.0</sys:Double>
+    <!-- Botones: altura mínima cómoda para el ratón -->
+    <sys:Double x:Key="Control.MinHeight">38.5</sys:Double>
+    <sys:Double x:Key="Segment.MinHeight">36.0</sys:Double>
+    <sys:Double x:Key="Chip.MinHeight">31.0</sys:Double>
+    <sys:Double x:Key="SmallButton.MinHeight">29.0</sys:Double>
+    <sys:Double x:Key="CheckBox.Size">19</sys:Double>
+    <Thickness x:Key="Control.Padding">17,6</Thickness>
+    <Thickness x:Key="Segment.Padding">14,5</Thickness>
+    <Thickness x:Key="NavItem.Padding">12,11</Thickness>
+    <Thickness x:Key="Chip.Padding">11,4</Thickness>
+    <Thickness x:Key="SmallButton.Padding">10,2</Thickness>
+    <Thickness x:Key="Input.Padding">7,6</Thickness>
+</ResourceDictionary>

@@ -1,0 +1,87 @@
+<UserControl x:Class="NitoAseo.Views.Downloads.DownloadAlertCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Visibility="{Binding HasAlert, Converter={StaticResource BoolToVis}}"
+             HorizontalAlignment="Right" VerticalAlignment="Bottom"
+             Margin="0,0,16,40" Width="{DynamicResource Layout.AlertCard}"
+             xmlns:behaviors="clr-namespace:NitoAseo.Views.Behaviors"
+             behaviors:Motion.Entrance="Rise">
+    <!-- DataContext = DownloadAlertsViewModel. Tarjeta NO modal: no bloquea la app ni roba el foco. -->
+    <Border Style="{StaticResource Y2K.Panel}" BorderBrush="{DynamicResource Brush.BorderStrong}"
+>
+        <DockPanel>
+            <!-- Cabecera: amarilla (revisar) o roja (riesgo alto) -->
+            <Border DockPanel.Dock="Top" Padding="10,4">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{DynamicResource Brush.Eco.Yellow}"/>
+                        <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.OnWarning}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Current.IsHighRisk}" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource Brush.Danger}"/>
+                                <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.OnDanger}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding CounterText}"
+                               FontFamily="{StaticResource Font.Tech}" FontSize="{DynamicResource Size.Small}"/>
+                    <TextBlock Text="{Binding Current.Header}" FontFamily="{StaticResource Font.Display}" FontWeight="SemiBold" FontSize="{DynamicResource Size.Small}"/>
+                </DockPanel>
+            </Border>
+
+            <!-- Aviso permanente: no es un antivirus -->
+            <Border DockPanel.Dock="Bottom" Padding="12,6" BorderThickness="0,1,0,0"
+                    BorderBrush="{DynamicResource Brush.Border}" Background="{DynamicResource Brush.PanelAlt}">
+                <TextBlock Text="{Binding Texts.Disclaimer}" TextWrapping="Wrap" FontSize="{DynamicResource Size.Small}"
+                           Foreground="{DynamicResource Brush.TextMuted}"/>
+            </Border>
+
+            <!-- Acciones directas -->
+            <DockPanel DockPanel.Dock="Bottom" Margin="12,0,12,10" LastChildFill="False">
+                <Button DockPanel.Dock="Left" Content="Es _normal para mí" Style="{StaticResource Y2K.Button.Primary}"
+                        Command="{Binding TrustCommand}"
+                        ToolTip="No volver a avisar por este mismo archivo (se puede revertir en Descargas)"/>
+                <Button DockPanel.Dock="Left" Margin="6,0,0,0" Content="_Borrar" Command="{Binding DeleteCommand}"
+                        ToolTip="Enviar a la Papelera (se puede recuperar)"/>
+                <Button DockPanel.Dock="Left" Margin="6,0,0,0" Content="Análisis _rápido" Command="{Binding ScanCommand}"
+                        ToolTip="Revisar solo este archivo con Windows Defender"/>
+                <Button DockPanel.Dock="Right" Content="Decidir luego" Command="{Binding LaterCommand}"
+                        Padding="8,2" MinHeight="22"/>
+            </DockPanel>
+
+            <!-- Contenido -->
+            <StackPanel Margin="12,10,12,10">
+                <TextBlock Text="{Binding Current.FileName}" FontSize="{DynamicResource Size.CardTitle}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Current.OriginText}" Style="{StaticResource Y2K.Label}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+
+                <TextBlock Text="{Binding Texts.Question}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+
+                <TextBlock Text="POR QUÉ LLAMA LA ATENCIÓN" Style="{StaticResource Y2K.Label}" Margin="0,10,0,3"/>
+                <TextBlock Text="{Binding Current.ReasonsText}" TextWrapping="Wrap" LineHeight="{DynamicResource Line.Body}"
+                           Foreground="{DynamicResource Brush.TextMuted}"/>
+
+                <!-- Resultado del análisis con Defender -->
+                <Border CornerRadius="10" Margin="0,10,0,0" Padding="8,5" BorderThickness="1"
+                        Visibility="{Binding Current.HasDefenderText, Converter={StaticResource BoolToVis}}">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Current.ThreatFound}" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding Current.DefenderText}" TextWrapping="Wrap"/>
+                </Border>
+
+                <TextBlock Text="{Binding Current.FeedbackText}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Foreground="{DynamicResource Brush.Eco.Copper}"
+                           Visibility="{Binding Current.HasFeedback, Converter={StaticResource BoolToVis}}"/>
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,8 @@
+<Project>
+  <!-- Las salidas de compilación (bin/obj) van a la carpeta oculta .build en la raíz,
+       para que el único NitoAseo.exe visible sea Programa\NitoAseo.exe. -->
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory).build\obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory).build\bin\$(MSBuildProjectName)\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

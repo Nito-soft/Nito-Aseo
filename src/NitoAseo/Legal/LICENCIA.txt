@@ -1,0 +1,50 @@
+NITO-ASEO — LICENCIA DE USO (VERSIÓN BETA)
+© 2026 Nito-soft. Todos los derechos reservados.
+
+Al instalar o usar Nito-Aseo aceptas estas condiciones. Si no estás de
+acuerdo, no lo instales o desinstálalo.
+
+1. QUÉ PUEDES HACER
+   Nito-soft te da permiso gratuito, personal y no exclusivo para instalar
+   y usar Nito-Aseo en tus propios equipos mientras dure la beta.
+
+2. QUÉ NO PUEDES HACER
+   - Compartir, vender, alquilar o publicar el programa o el instalador sin
+     permiso de Nito-soft. Si un amigo quiere probarlo, pídele a Nito-soft
+     que lo invite.
+   - Modificar el programa, descompilarlo o hacer ingeniería inversa, salvo
+     en lo que la ley de tu país lo permita expresamente.
+   - Quitar avisos de autoría, de licencia o de terceros.
+
+3. ES UNA BETA
+   Es una versión de prueba: puede tener errores y cambiar o dejar de estar
+   disponible en cualquier momento. Úsala con cuidado. Antes de desinstalar
+   programas o limpiar archivos, revisa bien lo que marcas. Lo que borras
+   desde Nito-Aseo puede no recuperarse.
+
+4. COMENTARIOS
+   Si envías comentarios, ideas o reportes de errores, Nito-soft puede
+   usarlos para mejorar el programa sin obligación de pago.
+
+5. SIN GARANTÍA
+   Nito-Aseo se entrega «tal cual», sin garantías de ningún tipo, expresas
+   o implícitas, incluidas las de funcionamiento, idoneidad para un fin
+   concreto o ausencia de errores, en la medida en que la ley lo permita.
+
+6. LÍMITE DE RESPONSABILIDAD
+   En la medida en que la ley lo permita, Nito-soft no responde por daños
+   directos o indirectos, pérdida de datos, de programas o de tiempo que
+   resulten del uso o de la imposibilidad de usar Nito-Aseo.
+
+7. FIN DE LA LICENCIA
+   Esta licencia termina si incumples estas condiciones o cuando acabe la
+   beta. En ese caso debes desinstalar el programa.
+
+8. COMPONENTES DE TERCEROS
+   Nito-Aseo incluye componentes de terceros con sus propias licencias.
+   Consulta AVISOS-DE-TERCEROS.txt.
+
+9. PRIVACIDAD
+   Consulta PRIVACIDAD.txt.
+
+Contacto: Nito-soft (https://github.com/Nito-soft)

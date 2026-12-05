@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET 10 (LTS, con soporte hasta noviembre de 2028). .NET 9 dejó de tener soporte el 10/11/2026. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <!-- Desactivado a propósito: en WPF evita choques como System.IO.Path vs System.Windows.Shapes.Path. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+
+    <AssemblyName>NitoAseo</AssemblyName>
+    <RootNamespace>NitoAseo</RootNamespace>
+    <Product>Nito-Aseo</Product>
+    <!-- Versión SemVer. Debe coincidir con la etiqueta de GitHub Releases (v1.0.0-beta.1). -->
+    <Version>1.0.0-beta.1</Version>
+    <Company>Nito-soft</Company>
+    <Authors>Nito-soft</Authors>
+    <Copyright>© 2026 Nito-soft. Todos los derechos reservados.</Copyright>
+    <Description>Nito-Aseo: limpieza ligera para Windows, sin procesos en segundo plano.</Description>
+    <!-- Sin «+hash» en la versión que ve el usuario. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Icono del .exe (Explorador, escritorio, barra de tareas). Multi-tamaño: 16 a 256 px. -->
+    <ApplicationIcon>Assets\NitoAseo.ico</ApplicationIcon>
+
+    <!-- Bajo consumo: GC de estación de trabajo SIN hilo de recolección en segundo plano. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <!-- Solo copia recursos satélite en español (menos archivos en la carpeta de salida). -->
+    <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- Logo oficial (generado desde NITO-ASEO.png): incrustado en el ensamblado, sin archivos sueltos. -->
+  <ItemGroup>
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\logo-splash.png" />
+    <Resource Include="Assets\NitoAseo.ico" />
+    <!-- Chakra Petch (SIL Open Font License 1.1): solo títulos y etiquetas. Licencia en Assets\Fonts. -->
+    <Resource Include="Assets\Fonts\ChakraPetch-Medium.ttf" />
+    <Resource Include="Assets\Fonts\ChakraPetch-SemiBold.ttf" />
+    <None Include="Assets\Fonts\OFL-ChakraPetch.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Documentos legales: se copian junto al .exe (carpeta Legal) y el instalador los muestra. -->
+  <ItemGroup>
+    <None Include="Legal\*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Al publicar: código precompilado (arranque más rápido, menos JIT). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <!-- Publicación para el público: UN solo .exe que NO necesita .NET instalado (autocontenido).
+       Las DLL nativas de WPF van dentro y se extraen la primera vez a %TEMP%\.net\NitoAseo.
+       Sin compresión interna: arranca más rápido y usa menos RAM (el instalador ya comprime). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+</Project>

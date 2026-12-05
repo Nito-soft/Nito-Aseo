@@ -1,0 +1,49 @@
+NITO-ASEO — POLÍTICA DE PRIVACIDAD
+Última actualización: 5 de diciembre de 2026
+
+Resumen: Nito-Aseo trabaja en tu PC y no envía tus datos a nadie.
+No tiene cuentas, publicidad, analíticas ni telemetría.
+
+1. QUÉ GUARDA EN TU PC
+   Todo queda en %LOCALAPPDATA%\Nito-Aseo y solo lo lees tú:
+   - settings.json: tema, tamaño del texto, modo de explicación y otras
+     preferencias.
+   - trusted-downloads.json: archivos de Descargas que marcaste como «Es
+     normal para mí».
+   - respaldos-registro\: copias de seguridad (.reg) de las entradas del
+     registro que Nito-Aseo quita cuando un programa ya no tiene
+     desinstalador.
+   - registro\errores.log: detalles técnicos de errores inesperados. Puede
+     incluir rutas de carpetas de tu PC (por ejemplo, con tu nombre de
+     usuario de Windows). No incluye contraseñas ni el contenido de tus
+     archivos.
+
+2. QUÉ MIRA EN TU PC (SIN ENVIARLO)
+   Para hacer su trabajo, Nito-Aseo lee la lista de programas instalados,
+   la carpeta de archivos temporales y los archivos nuevos de tu carpeta
+   Descargas. Puede pedir a Microsoft Defender, que ya está en tu PC, que
+   analice un archivo. Todo eso ocurre en tu equipo.
+
+3. CONEXIÓN A INTERNET
+   La única conexión es para buscar actualizaciones: Nito-Aseo pregunta a
+   GitHub (api.github.com) qué versiones hay publicadas. Lo hace al abrir
+   la app, como mucho una vez al día, y cuando pulsas «Buscar
+   actualizaciones». En esa consulta GitHub recibe tu dirección IP y la
+   versión de Nito-Aseo que usas, como con cualquier visita a una web.
+   GitHub trata esos datos según su propia política de privacidad.
+   Puedes apagar la comprobación automática en Inicio › Versión y
+   actualizaciones.
+
+4. REPORTES DE ERRORES
+   Nito-Aseo nunca envía el registro de errores por su cuenta. Si quieres
+   reportar un fallo, tú decides si mandas el archivo errores.log y a quién.
+
+5. CÓMO BORRAR TUS DATOS
+   Al desinstalar Nito-Aseo se puede borrar la carpeta
+   %LOCALAPPDATA%\Nito-Aseo. También puedes borrarla tú en cualquier
+   momento con la app cerrada.
+
+6. CAMBIOS
+   Si esta política cambia, la nueva versión vendrá con el programa.
+
+Contacto: Nito-soft (https://github.com/Nito-soft)

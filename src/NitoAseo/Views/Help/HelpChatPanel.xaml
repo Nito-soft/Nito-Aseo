@@ -1,0 +1,105 @@
+<UserControl x:Class="NitoAseo.Views.Help.HelpChatPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="{DynamicResource Layout.HelpPanel}"
+             Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}"
+             IsVisibleChanged="OnIsVisibleChanged"
+             xmlns:behaviors="clr-namespace:NitoAseo.Views.Behaviors"
+             behaviors:Motion.Entrance="Rise">
+    <!-- DataContext = HelpChatViewModel. Panel lateral plegable: cerrado no se dibuja ni consume. -->
+    <Border Style="{StaticResource Y2K.Panel}">
+        <DockPanel>
+            <!-- Cabecera con franja verde/azul -->
+            <StackPanel DockPanel.Dock="Top">
+                <Border Style="{StaticResource Y2K.PanelHeader}">
+                    <DockPanel>
+                        <Button Style="{StaticResource Y2K.Button.Small}" DockPanel.Dock="Right" Content="×"
+                                Command="{Binding CloseCommand}" ToolTip="Cerrar la ayuda (Esc)"/>
+                        <Button Style="{StaticResource Y2K.Button.Small}" DockPanel.Dock="Right" Content="Limpiar" Margin="0,0,4,0" Command="{Binding ClearCommand}" ToolTip="Borrar la conversación"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Rectangle Width="7" Height="7" Fill="{DynamicResource Brush.Eco.Blue}" VerticalAlignment="Center"/>
+                            <TextBlock Text="AYUDA · NITO-ASEO" Style="{StaticResource Y2K.Label}" Margin="6,0,0,0"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Padding="10,6" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border}">
+                    <TextBlock Text="{Binding Texts.ScopeNote}" TextWrapping="Wrap" FontSize="{DynamicResource Size.Small}"
+                               Foreground="{DynamicResource Brush.TextMuted}"/>
+                </Border>
+            </StackPanel>
+
+            <!-- Escribir -->
+            <Border DockPanel.Dock="Bottom" Padding="8" BorderThickness="0,1,0,0"
+                    BorderBrush="{DynamicResource Brush.Border}" Background="{DynamicResource Brush.PanelAlt}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Enviar" Margin="6,0,0,0"
+                            Style="{StaticResource Y2K.Button.Primary}" Command="{Binding SendCommand}"/>
+                    <TextBox x:Name="InputBox" Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}"
+                             MaxLength="300" VerticalContentAlignment="Center"
+                             ToolTip="Escribe tu duda sobre Nito-Aseo y pulsa Enter">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding SendCommand}"/>
+                        </TextBox.InputBindings>
+                    </TextBox>
+                </DockPanel>
+            </Border>
+
+            <!-- Preguntas rápidas -->
+            <Border DockPanel.Dock="Bottom" Padding="8,6,8,4" BorderThickness="0,1,0,0"
+                    BorderBrush="{DynamicResource Brush.Border}">
+                <StackPanel>
+                    <TextBlock Text="PREGUNTAS RÁPIDAS" Style="{StaticResource Y2K.Label}" Margin="0,0,0,4"/>
+                    <ItemsControl ItemsSource="{Binding Suggestions}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource Y2K.Button.Small}" Content="{Binding}" Margin="0,0,4,4"
+                                        Command="{Binding DataContext.AskCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Conversación -->
+            <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          Background="{DynamicResource Brush.WindowBg}">
+                <ItemsControl ItemsSource="{Binding Messages}" Margin="8,8,8,4" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border x:Name="Bubble" Margin="0,0,24,8" Padding="11,8" BorderThickness="1" CornerRadius="12"
+                                    behaviors:Motion.Entrance="Fade"
+                                    HorizontalAlignment="Left"
+                                    Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.Border}">
+                                <StackPanel>
+                                    <TextBlock x:Name="AuthorText" Text="{Binding Author}" Style="{StaticResource Y2K.Label}"
+                                               Foreground="{DynamicResource Brush.Eco.Green}" Margin="0,0,0,3"/>
+                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="{DynamicResource Line.Body}"/>
+                                    <Button Style="{StaticResource Y2K.Button.Small}" Content="{Binding ActionLabel}" HorizontalAlignment="Left" Margin="0,6,0,0"
+                                            Visibility="{Binding HasAction, Converter={StaticResource BoolToVis}}"
+                                            Command="{Binding DataContext.RunActionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"/>
+                                </StackPanel>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsUser}" Value="True">
+                                    <Setter TargetName="Bubble" Property="HorizontalAlignment" Value="Right"/>
+                                    <Setter TargetName="Bubble" Property="Margin" Value="24,0,0,8"/>
+                                    <Setter TargetName="Bubble" Property="Background" Value="{DynamicResource Brush.PanelAlt}"/>
+                                    <Setter TargetName="Bubble" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+                                    <Setter TargetName="AuthorText" Property="Foreground" Value="{DynamicResource Brush.Eco.Blue}"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>
