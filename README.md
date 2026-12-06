@@ -1,5 +1,15 @@
 # Nito-Aseo
 
+## ⬇️ Descargar Nito-Aseo (para usarla)
+
+**[Descargar el instalador (NitoAseo-Setup-1.0.0-beta.1.exe)](https://github.com/Nito-soft/Nito-Aseo/releases/download/v1.0.0-beta.1/NitoAseo-Setup-1.0.0-beta.1.exe)**: ábrelo y sigue los pasos.
+Todas las versiones están en [Releases](https://github.com/Nito-soft/Nito-Aseo/releases/latest).
+
+> No descargues el botón verde «Code › Download ZIP»: eso es el código fuente para programadores, no la app.
+> Si Windows muestra «Windows protegió tu PC», pulsa «Más información» › «Ejecutar de todas formas».
+> Necesitas Windows 10 (1809 o posterior) u 11, de 64 bits.
+
+
 - **Paso 1:** base del proyecto, temas y tutorial.
 - **Paso 2:** módulo «Programas» (leer, clasificar y desinstalar). Ver la sección [Paso 2](#paso-2-módulo-programas).
 - **Paso 3:** modo de explicación Tranquilo / Técnico. Ver la sección [Paso 3](#paso-3-modo-de-explicación-tranquilo--técnico).
