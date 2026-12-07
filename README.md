@@ -589,6 +589,12 @@ Ahora, si marcas uno así y pulsas «Desinstalar seleccionados»:
 3. Quita **solo esa entrada** (la subclave exacta bajo `...\CurrentVersion\Uninstall`). Si el programa estaba instalado para todos los usuarios, Windows te pide permiso de administrador.
 4. Vuelve a leer el registro para confirmar que ya no está, y el programa desaparece de la lista.
 
+También se quitan así:
+- las entradas huérfanas que **no traen desinstalador** (sin `UninstallString` ni código MSI), siempre que su carpeta de instalación ya no exista. Por ejemplo, un juego de una biblioteca de Steam que se borró a mano;
+- las entradas MSI en las que `msiexec` responde 1605 («producto desconocido») pero la entrada sigue en la lista.
+
+Antes de empezar, la ventana de confirmación separa estos programas de los demás y explica que solo se quitará su nombre de la lista, con copia de seguridad.
+
 Código: `Features/Programs/Uninstall/OrphanEntryCleaner.cs`. No deja nada en marcha: solo usa dos procesos cortos de `reg.exe`.
 
 ## Pulido final: paleta reciclaje, jerarquía, animaciones y bienvenida

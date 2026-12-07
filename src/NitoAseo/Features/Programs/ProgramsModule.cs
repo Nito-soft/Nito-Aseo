@@ -358,8 +358,13 @@ public sealed class ProgramsModule : ObservableObject, IAppModule
         var others = selected.Where(i => !i.Program.IsSelf).ToList();
         bool anyEssential = others.Any(i => i.Category == ProgramCategory.Essential);
 
-        var names = others.Select(i => i.Name).ToList();
-        if (!_dialogs.Confirm("Desinstalar programas", Texts.ConfirmUninstall(names, anyEssential, self is not null), anyEssential))
+        // Los huérfanos sin desinstalador no abren nada: solo se quita su entrada (con copia .reg).
+        // Se avisa aparte para que quede claro qué va a pasar con cada uno.
+        var entryOnly = others.Where(i => ProgramUninstaller.IsEntryOnly(i.Program)).ToList();
+        var names = others.Except(entryOnly).Select(i => i.Name).ToList();
+        var entryOnlyNames = entryOnly.Select(i => i.Name).ToList();
+        if (!_dialogs.Confirm("Desinstalar programas",
+                Texts.ConfirmUninstall(names, entryOnlyNames, anyEssential, self is not null), anyEssential))
             return;
 
         IsBusy = true;
