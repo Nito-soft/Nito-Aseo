@@ -116,8 +116,10 @@ public sealed class CalmProgramTexts : IProgramTexts
                 : $"Estos {entryOnlyNames.Count} ya no están en tu PC, solo quedó su nombre en la lista:");
             AppendNames(sb, entryOnlyNames);
             sb.AppendLine();
-            sb.AppendLine("No tienen desinstalador, así que solo quitaré su nombre de la lista. Antes guardo una copia por si acaso. " +
-                          "Si Windows te pide permiso de administrador, es para esto.");
+            sb.AppendLine((entryOnlyNames.Count == 1
+                              ? "No tiene desinstalador, así que solo quitaré su nombre de la lista. "
+                              : "No tienen desinstalador, así que solo quitaré sus nombres de la lista. ") +
+                          "Antes guardo una copia por si acaso. Si Windows te pide permiso de administrador, es para esto.");
         }
 
         if (anyEssential)
