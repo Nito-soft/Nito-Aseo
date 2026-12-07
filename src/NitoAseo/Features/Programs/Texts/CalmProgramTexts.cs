@@ -89,14 +89,14 @@ public sealed class CalmProgramTexts : IProgramTexts
         UninstallOutcome.Orphan => "Su desinstalador ya no existe: solo queda el nombre en la lista.",
         UninstallOutcome.OrphanCleaned => "Ya no estaba instalado; solo quedaba su nombre. Lo quité de la lista (guardé una copia por si acaso).",
         UninstallOutcome.OrphanCleanFailed => "Solo quedaba su nombre, pero Windows no dejó quitarlo de la lista. No se cambió nada.",
-        UninstallOutcome.NoUninstaller => "Este programa no trae forma de quitarse desde aquí. Prueba desde Configuración de Windows › Aplicaciones.",
+        UninstallOutcome.NoUninstaller => "Este programa no trae forma de quitarse desde aquí y sus archivos siguen en el PC. Prueba desde Configuración de Windows › Aplicaciones.",
         UninstallOutcome.AnotherInstallRunning => "Hay otra instalación en marcha. Espera a que acabe y vuelve a intentarlo.",
         UninstallOutcome.LaunchFailed => "No se pudo abrir su desinstalador. Prueba desde Configuración de Windows › Aplicaciones.",
         UninstallOutcome.FailedExitCode => "Su desinstalador terminó con un problema y el programa sigue ahí. Puedes intentarlo otra vez.",
         _ => string.Empty,
     };
 
-    public string ConfirmUninstall(IReadOnlyList<string> names, bool anyEssential, bool includesSelf)
+    public string ConfirmUninstall(IReadOnlyList<string> names, IReadOnlyList<string> entryOnlyNames, bool anyEssential, bool includesSelf)
     {
         var sb = new StringBuilder();
         if (names.Count > 0)
@@ -105,6 +105,21 @@ public sealed class CalmProgramTexts : IProgramTexts
             AppendNames(sb, names);
             sb.AppendLine();
             sb.AppendLine("Para cada uno se abrirá su propio desinstalador. Solo tienes que seguir sus pasos.");
+        }
+
+        if (entryOnlyNames.Count > 0)
+        {
+            if (names.Count > 0)
+                sb.AppendLine();
+            sb.AppendLine(entryOnlyNames.Count == 1
+                ? "Este ya no está en tu PC, solo quedó su nombre en la lista:"
+                : $"Estos {entryOnlyNames.Count} ya no están en tu PC, solo quedó su nombre en la lista:");
+            AppendNames(sb, entryOnlyNames);
+            sb.AppendLine();
+            sb.AppendLine((entryOnlyNames.Count == 1
+                              ? "No tiene desinstalador, así que solo quitaré su nombre de la lista. "
+                              : "No tienen desinstalador, así que solo quitaré sus nombres de la lista. ") +
+                          "Antes guardo una copia por si acaso. Si Windows te pide permiso de administrador, es para esto.");
         }
 
         if (anyEssential)

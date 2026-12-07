@@ -26,7 +26,9 @@ public interface IProgramTexts
     string Outcome(UninstallResult result);
 
     // ── Confirmaciones y avisos ──
-    string ConfirmUninstall(IReadOnlyList<string> names, bool anyEssential, bool includesSelf);
+    /// <param name="names">Programas que se quitarán con su propio desinstalador.</param>
+    /// <param name="entryOnlyNames">Huérfanos sin desinstalador: solo se quita su entrada de la lista.</param>
+    string ConfirmUninstall(IReadOnlyList<string> names, IReadOnlyList<string> entryOnlyNames, bool anyEssential, bool includesSelf);
 
     string SelfFolderWarning(SelfFolderProblem problem, string settingsFolder);
 

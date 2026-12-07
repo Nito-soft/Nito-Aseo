@@ -99,14 +99,14 @@ public sealed class TechnicalProgramTexts : IProgramTexts
         UninstallOutcome.Orphan => $"Desinstalador inexistente en disco ({r.Detail}). Entrada huérfana.",
         UninstallOutcome.OrphanCleaned => $"Entrada huérfana eliminada (subclave Uninstall borrada). Respaldo .reg: {r.Detail}",
         UninstallOutcome.OrphanCleanFailed => $"No se pudo eliminar la entrada huérfana (exit {Code(r)}): {r.Detail}. Sin cambios.",
-        UninstallOutcome.NoUninstaller => "Sin UninstallString ni ProductCode MSI utilizable.",
+        UninstallOutcome.NoUninstaller => "Sin UninstallString ni ProductCode MSI utilizable, y la entrada no es huérfana (InstallLocation existe). Sin cambios.",
         UninstallOutcome.AnotherInstallRunning => "msiexec 1618 (ERROR_INSTALL_ALREADY_RUNNING): mutex _MSIExecute ocupado por otra instalación.",
         UninstallOutcome.LaunchFailed => $"Process.Start falló (Win32 {Code(r)}): {r.Detail}",
         UninstallOutcome.FailedExitCode => $"Exit {Code(r)} y la subclave sigue presente.",
         _ => string.Empty,
     };
 
-    public string ConfirmUninstall(IReadOnlyList<string> names, bool anyEssential, bool includesSelf)
+    public string ConfirmUninstall(IReadOnlyList<string> names, IReadOnlyList<string> entryOnlyNames, bool anyEssential, bool includesSelf)
     {
         var sb = new StringBuilder();
         if (names.Count > 0)
@@ -119,6 +119,20 @@ public sealed class TechnicalProgramTexts : IProgramTexts
             sb.AppendLine();
             sb.AppendLine("Ejecución secuencial del UninstallString de cada entrada (msiexec /X{ProductCode} para MSI) con ShellExecute, " +
                           "para permitir la elevación UAC. Se espera al proceso y se verifica la subclave en el registro.");
+        }
+
+        if (entryOnlyNames.Count > 0)
+        {
+            if (names.Count > 0)
+                sb.AppendLine();
+            sb.AppendLine($"{entryOnlyNames.Count} entrada(s) huérfana(s) sin desinstalador utilizable (InstallLocation o ejecutable inexistente):");
+            foreach (var name in entryOnlyNames.Take(10))
+                sb.AppendLine($"  • {name}");
+            if (entryOnlyNames.Count > 10)
+                sb.AppendLine($"  … y {entryOnlyNames.Count - 10} más");
+            sb.AppendLine();
+            sb.AppendLine(@"reg export de la subclave a %LOCALAPPDATA%\Nito-Aseo\respaldos-registro y borrado solo de esa subclave " +
+                          "bajo ...\\CurrentVersion\\Uninstall (HKLM: reg delete elevado con UAC). Si el export falla, no se borra.");
         }
 
         if (anyEssential)

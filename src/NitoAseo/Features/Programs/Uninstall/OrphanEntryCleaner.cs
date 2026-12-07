@@ -87,6 +87,8 @@ public sealed class OrphanEntryCleaner
             }
             catch (Win32Exception ex) when (ex.NativeErrorCode == ErrorCancelled)
             {
+                // No se borró nada: la copia de seguridad sobra.
+                TryDelete(backup);
                 return new(UninstallOutcome.UacCancelled, ErrorCancelled);
             }
 
@@ -117,6 +119,17 @@ public sealed class OrphanEntryCleaner
 
         await process.WaitForExitAsync(cancellationToken).ConfigureAwait(true);
         return process.ExitCode;
+    }
+
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
     }
 
     private static string SafeFileName(string name)

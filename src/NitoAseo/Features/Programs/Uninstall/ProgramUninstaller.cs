@@ -38,7 +38,10 @@ public sealed partial class ProgramUninstaller : IProgramUninstaller
 
         // Si el desinstalador ya no existe, solo queda el nombre: se quita la entrada
         // (con copia de seguridad) para que no se quede atascada en la lista.
-        if (failure is { Outcome: UninstallOutcome.Orphan })
+        // Lo mismo si la entrada es huérfana (su carpeta ya no existe) y no trae desinstalador:
+        // antes acababa en «NoUninstaller» y la persona tenía que limpiar el registro a mano.
+        if (failure is { Outcome: UninstallOutcome.Orphan }
+            || (failure is { Outcome: UninstallOutcome.NoUninstaller } && program.IsOrphan))
             return await _orphanCleaner.RemoveAsync(program, cancellationToken).ConfigureAwait(true);
 
         if (failure is not null)
@@ -57,7 +60,29 @@ public sealed partial class ProgramUninstaller : IProgramUninstaller
         bool stillThere = _reader.StillExists(program);
         // Los códigos 1602/1605/1618/3010 solo significan eso en msiexec; en otros desinstaladores no.
         bool isMsi = TryBuildCommand(program, out var file, out _) && ExecutableResolver.IsMsiExec(file);
-        return Interpret(exitCode, stillThere, isMsi);
+        var result = Interpret(exitCode, stillThere, isMsi);
+
+        // msiexec 1605: Windows Installer ya no conoce el producto, pero su entrada sigue en la lista.
+        // Sin esto la fila desaparecía y volvía a salir al pulsar Actualizar.
+        if (result.Outcome == UninstallOutcome.AlreadyGone && stillThere)
+            return await _orphanCleaner.RemoveAsync(program, cancellationToken).ConfigureAwait(true);
+
+        return result;
+    }
+
+    /// <summary>
+    /// ¿Para este programa solo se puede quitar su entrada de la lista? Es huérfano y su
+    /// desinstalador no existe o no viene. Se usa para avisar en la confirmación antes de empezar.
+    /// </summary>
+    public static bool IsEntryOnly(InstalledProgram program)
+    {
+        if (!program.HasRegistryEntry || program.IsSelf)
+            return false;
+
+        if (!TryBuildCommand(program, out var file, out _))
+            return program.IsOrphan;
+
+        return Path.IsPathRooted(file) && !ExecutableResolver.IsMsiExec(file) && !File.Exists(file);
     }
 
     public UninstallResult LaunchOnly(InstalledProgram program)
